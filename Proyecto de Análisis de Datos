@@ -1,0 +1,101 @@
+---
+title: "Análisis Exploratorio del Dataset mtcars"
+author: "Proyecto de Análisis de Datos"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    theme: readable
+    highlight: tango
+---
+
+```{r setup, include=FALSE}
+# Configuración global de los bloques de código
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+
+# Carga de librerías necesarias
+library(knitr)
+library(kableExtra)
+library(DT)
+library(ggplot2)
+```
+
+## 1. Introducción
+
+El objetivo de este informe es realizar un **análisis exploratorio detallado** del conjunto de datos `mtcars`, el cual contiene el diseño y consumo de combustible de 32 automóviles (modelos 1973-74). 
+
+En este documento, buscaremos comprender:
+1. La *estructura básica* de los datos mediante tablas estáticas.
+2. La *interactividad* de las variables a través de herramientas dinámicas.
+3. La *relación visual* entre la potencia y el consumo de combustible.
+
+Los puntos clave que abordaremos son:
+* Visualización de las primeras filas del dataset.
+* Exploración interactiva de registros.
+* Correlación entre caballos de fuerza (**hp**) y millas por galón (**mpg**).
+
+---
+
+## 2. Análisis de datos
+
+El dataset `mtcars` es un estándar en R que nos permite evaluar el rendimiento vehicular. A continuación, procesamos la información para su presentación.
+
+### 2.1. Vista estática de los datos (kable)
+Utilizamos la librería `kableExtra` para generar una tabla profesional y limpia que muestra los primeros seis modelos del estudio.
+
+```{r tabla-estatica}
+# Selección de las primeras 6 filas
+primeros_datos <- head(mtcars)
+
+# Generación de tabla con kable
+kbl(primeros_datos, caption = "Tabla 1: Primeros registros del dataset mtcars") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), 
+                full_width = F, 
+                position = "center")
+```
+
+
+
+### 2.2. Exploración interactiva (DT)
+Para un análisis más profundo, la librería `DT` permite al usuario filtrar y ordenar los 32 modelos según sus propios criterios de interés.
+
+```{r tabla-interactiva}
+# Generación de tabla interactiva
+datatable(mtcars, 
+          filter = 'top', 
+          options = list(pageLength = 5, autoWidth = TRUE),
+          caption = 'Tabla 2: Explorador interactivo de especificaciones técnicas.')
+```
+
+
+
+### 2.3. Visualización de relaciones
+Es fundamental observar cómo influyen las características técnicas en la eficiencia. En el siguiente gráfico de dispersión, analizamos la relación entre la **Potencia (hp)** y el **Consumo (mpg)**, diferenciando los vehículos por su número de cilindros.
+
+```{r grafico-analisis}
+ggplot(mtcars, aes(x = hp, y = mpg, color = as.factor(cyl))) +
+  geom_point(size = 3) +
+  geom_smooth(method = "lm", se = FALSE, color = "lightgray", linetype = "dashed") +
+  labs(title = "Relación Potencia vs. Consumo",
+       subtitle = "Agrupado por número de cilindros (4, 6, 8)",
+       x = "Caballos de Fuerza (hp)",
+       y = "Millas por Galón (mpg)",
+       color = "Cilindros") +
+  theme_minimal()
+```
+
+
+
+---
+
+## 3. Conclusiones
+
+Tras el análisis exploratorio, podemos destacar los siguientes hallazgos:
+
+1. **Eficiencia vs. Potencia**: Existe una clara correlación negativa; a medida que aumentan los caballos de fuerza (**hp**), el rendimiento de combustible (**mpg**) disminuye significativamente.
+2. **Impacto de los Cilindros**: Los vehículos de 8 cilindros tienden a concentrarse en la zona de alta potencia y baja eficiencia, mientras que los de 4 cilindros son los más ahorradores.
+3. **Herramientas de Visualización**: El uso de tablas interactivas facilitó la identificación de modelos específicos que rompen la tendencia general.
+
+Este análisis demuestra que la configuración del motor es el factor determinante en el consumo energético de los modelos estudiados.
